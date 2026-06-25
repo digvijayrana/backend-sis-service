@@ -1,0 +1,1014 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Vidhya UI Missing API Contracts",
+    "version": "0.1.0",
+    "description": "Swagger contract for UI screens that previously used hardcoded or in-memory data. Implement these endpoints in sis-service to fully remove frontend mock data."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000"
+    }
+  ],
+  "tags": [
+    { "name": "Dashboard" },
+    { "name": "SIS Dashboard" },
+    { "name": "Settings" },
+    { "name": "Audit" },
+    { "name": "Promotion" },
+    { "name": "Payroll" },
+    { "name": "School Configuration" },
+    { "name": "Communication" },
+    { "name": "Finance Utilities" }
+  ],
+  "paths": {
+    "/api/dashboard/stats": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Load admin dashboard summary stats",
+        "responses": {
+          "200": {
+            "description": "Dashboard totals",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DashboardStats" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sis-dashboard/kpis": {
+      "get": {
+        "tags": ["SIS Dashboard"],
+        "summary": "List SIS KPI cards",
+        "responses": {
+          "200": {
+            "description": "SIS KPIs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SisKpi" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sis-dashboard/enrollment-funnel": {
+      "get": {
+        "tags": ["SIS Dashboard"],
+        "summary": "Get enrollment funnel counts",
+        "responses": {
+          "200": {
+            "description": "Enrollment funnel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/EnrollmentFunnel" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sis-dashboard/class-distribution": {
+      "get": {
+        "tags": ["SIS Dashboard"],
+        "summary": "Get student distribution by class",
+        "responses": {
+          "200": {
+            "description": "Class distribution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ClassDistribution" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sis-dashboard/activities": {
+      "get": {
+        "tags": ["SIS Dashboard"],
+        "summary": "List recent SIS activity",
+        "responses": {
+          "200": {
+            "description": "Recent activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SisActivity" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sis-dashboard/risk-alerts": {
+      "get": {
+        "tags": ["SIS Dashboard"],
+        "summary": "List SIS risk alerts",
+        "responses": {
+          "200": {
+            "description": "Risk alerts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/RiskAlert" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/academic-year-locks": {
+      "get": {
+        "tags": ["Settings"],
+        "summary": "List academic-year lock status",
+        "responses": {
+          "200": {
+            "description": "Academic-year lock rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/AcademicYearLock" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/academic-year-locks/{year}/lock": {
+      "post": {
+        "tags": ["Settings"],
+        "summary": "Lock an academic year",
+        "parameters": [{ "$ref": "#/components/parameters/AcademicYearPath" }],
+        "responses": {
+          "204": { "description": "Locked" }
+        }
+      }
+    },
+    "/api/settings/academic-year-locks/{year}/unlock": {
+      "post": {
+        "tags": ["Settings"],
+        "summary": "Unlock an academic year",
+        "parameters": [{ "$ref": "#/components/parameters/AcademicYearPath" }],
+        "responses": {
+          "204": { "description": "Unlocked" }
+        }
+      }
+    },
+    "/api/audit-logs": {
+      "get": {
+        "tags": ["Audit"],
+        "summary": "List audit logs",
+        "parameters": [
+          { "in": "query", "name": "entityType", "schema": { "type": "string" } },
+          { "in": "query", "name": "entityId", "schema": { "type": "string" } },
+          { "in": "query", "name": "page", "schema": { "type": "integer", "default": 1 } },
+          { "in": "query", "name": "size", "schema": { "type": "integer", "default": 25 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/AuditLog" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Audit"],
+        "summary": "Create audit log entry",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AuditLogCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created audit entry",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuditLog" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/student-promotions/bulk": {
+      "post": {
+        "tags": ["Promotion"],
+        "summary": "Promote students in bulk",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StudentPromotionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Promotion batch accepted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PromotionBatch" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/class-promotions/apply": {
+      "post": {
+        "tags": ["Promotion"],
+        "summary": "Apply staff class assignment promotions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ClassPromotionApplyRequest" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Applied" }
+        }
+      }
+    },
+    "/api/class-promotions/export": {
+      "post": {
+        "tags": ["Promotion"],
+        "summary": "Export staff promotion rows as CSV",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["rows"],
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": { "$ref": "#/components/schemas/StaffPromotionRow" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CSV file",
+            "content": {
+              "text/csv": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/runs": {
+      "get": {
+        "tags": ["Payroll"],
+        "summary": "List payroll runs",
+        "responses": {
+          "200": {
+            "description": "Payroll runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PayrollRun" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Payroll"],
+        "summary": "Generate payroll for a month",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["month"],
+                "properties": {
+                  "month": { "type": "string", "example": "2026-06" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Generated payroll run",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayrollRun" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/runs/{id}": {
+      "get": {
+        "tags": ["Payroll"],
+        "summary": "Get payroll run by ID",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Payroll run",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayrollRun" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/runs/{id}/approve": {
+      "post": {
+        "tags": ["Payroll"],
+        "summary": "Approve payroll run",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Approved payroll run",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayrollRun" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/runs/{id}/pay": {
+      "post": {
+        "tags": ["Payroll"],
+        "summary": "Mark payroll run as paid",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Paid payroll run",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayrollRun" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/pay-scales": {
+      "get": {
+        "tags": ["Payroll"],
+        "summary": "List pay scales",
+        "responses": {
+          "200": {
+            "description": "Pay scales",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PayScale" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/pay-scales/{id}": {
+      "get": {
+        "tags": ["Payroll"],
+        "summary": "Get pay scale by ID",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Pay scale",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayScale" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Payroll"],
+        "summary": "Create or update pay scale",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PayScale" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Saved" }
+        }
+      }
+    },
+    "/api/finance/payroll/staff": {
+      "get": {
+        "tags": ["Payroll"],
+        "summary": "List staff available for payroll",
+        "parameters": [
+          { "in": "query", "name": "active", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payroll staff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PayrollStaff" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/staff/{id}": {
+      "get": {
+        "tags": ["Payroll"],
+        "summary": "Get payroll staff member",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Payroll staff member",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayrollStaff" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/staff-salary-profiles/{staffId}": {
+      "get": {
+        "tags": ["Payroll"],
+        "summary": "Get staff salary profile",
+        "parameters": [{ "$ref": "#/components/parameters/StaffIdPath" }],
+        "responses": {
+          "200": {
+            "description": "Salary profile",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StaffSalaryProfile" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Payroll"],
+        "summary": "Create or update staff salary profile",
+        "parameters": [{ "$ref": "#/components/parameters/StaffIdPath" }],
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": {
+          "204": { "description": "Saved" }
+        }
+      }
+    },
+    "/api/finance/payroll/payslips": {
+      "get": {
+        "tags": ["Payroll"],
+        "summary": "List payslips",
+        "parameters": [
+          { "in": "query", "name": "staffId", "schema": { "type": "string" } },
+          { "in": "query", "name": "month", "schema": { "type": "string", "example": "2026-06" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payslips",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Payslip" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/payslips/{id}": {
+      "get": {
+        "tags": ["Payroll"],
+        "summary": "Get payslip by ID",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Payslip",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Payslip" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/students/imports": {
+      "post": {
+        "tags": ["Promotion"],
+        "summary": "Import students from parsed rows",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["rows"],
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": { "type": "object", "additionalProperties": true }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Import result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["imported"],
+                  "properties": {
+                    "imported": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/school-config/branches": {
+      "get": {
+        "tags": ["School Configuration"],
+        "summary": "List branches",
+        "responses": {
+          "200": {
+            "description": "Branches",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Branch" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["School Configuration"],
+        "summary": "Create branch",
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/school-config/classes": {
+      "get": {
+        "tags": ["School Configuration"],
+        "summary": "List configured classes",
+        "responses": { "200": { "$ref": "#/components/responses/JsonArray" } }
+      },
+      "post": {
+        "tags": ["School Configuration"],
+        "summary": "Create configured class",
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/school-config/sections": {
+      "get": {
+        "tags": ["School Configuration"],
+        "summary": "List configured sections",
+        "responses": { "200": { "$ref": "#/components/responses/JsonArray" } }
+      },
+      "post": {
+        "tags": ["School Configuration"],
+        "summary": "Create configured section",
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/school-config/academic-years": {
+      "get": {
+        "tags": ["School Configuration"],
+        "summary": "List academic years",
+        "responses": { "200": { "$ref": "#/components/responses/JsonArray" } }
+      },
+      "post": {
+        "tags": ["School Configuration"],
+        "summary": "Create academic year",
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/communications/messages": {
+      "post": {
+        "tags": ["Communication"],
+        "summary": "Send class or section message",
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "202": { "description": "Queued" } }
+      }
+    },
+    "/api/teachers": {
+      "get": {
+        "tags": ["School Configuration"],
+        "summary": "List teachers for assignment pickers",
+        "responses": { "200": { "$ref": "#/components/responses/JsonArray" } }
+      }
+    },
+    "/api/teachers/assignments": {
+      "post": {
+        "tags": ["School Configuration"],
+        "summary": "Assign teacher to class or section",
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "200": { "description": "Assigned" } }
+      }
+    },
+    "/api/classes/{id}/roster": {
+      "get": {
+        "tags": ["School Configuration"],
+        "summary": "Get class roster",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": { "200": { "$ref": "#/components/responses/JsonArray" } }
+      }
+    },
+    "/api/classes/{id}/teacher": {
+      "put": {
+        "tags": ["School Configuration"],
+        "summary": "Update class teacher",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "204": { "description": "Updated" } }
+      }
+    },
+    "/api/classes/{id}/attendance": {
+      "put": {
+        "tags": ["School Configuration"],
+        "summary": "Update class roster attendance statuses",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "204": { "description": "Updated" } }
+      }
+    },
+    "/api/attendance": {
+      "post": {
+        "tags": ["SIS Dashboard"],
+        "summary": "Save class attendance",
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "204": { "description": "Saved" } }
+      }
+    },
+    "/api/finance/reconciliations/{id}/matches": {
+      "get": {
+        "tags": ["Finance Utilities"],
+        "summary": "List reconciliation matches",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": { "200": { "$ref": "#/components/responses/JsonArray" } }
+      },
+      "post": {
+        "tags": ["Finance Utilities"],
+        "summary": "Create manual reconciliation match",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "requestBody": { "$ref": "#/components/requestBodies/JsonObject" },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/finance/reconciliations/{id}/suggestions": {
+      "get": {
+        "tags": ["Finance Utilities"],
+        "summary": "Get reconciliation match suggestions",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": { "200": { "$ref": "#/components/responses/JsonArray" } }
+      }
+    },
+    "/api/finance/reports": {
+      "get": {
+        "tags": ["Finance Utilities"],
+        "summary": "List finance report configurations",
+        "responses": { "200": { "$ref": "#/components/responses/JsonArray" } }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "IdPath": {
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": { "type": "string" }
+      },
+      "AcademicYearPath": {
+        "in": "path",
+        "name": "year",
+        "required": true,
+        "schema": { "type": "string", "example": "2025-26" }
+      },
+      "StaffIdPath": {
+        "in": "path",
+        "name": "staffId",
+        "required": true,
+        "schema": { "type": "string", "example": "STF-001" }
+      }
+    },
+    "requestBodies": {
+      "JsonObject": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      }
+    },
+    "responses": {
+      "JsonArray": {
+        "description": "List response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": { "type": "object", "additionalProperties": true }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "DashboardStats": {
+        "type": "object",
+        "required": ["students", "teachers", "attendancePercent", "monthlyRevenue"],
+        "properties": {
+          "students": { "type": "integer", "example": 1240 },
+          "teachers": { "type": "integer", "example": 68 },
+          "attendancePercent": { "type": "number", "example": 92 },
+          "monthlyRevenue": { "type": "number", "example": 185000 }
+        }
+      },
+      "SisKpi": {
+        "type": "object",
+        "required": ["title", "value", "variant"],
+        "properties": {
+          "title": { "type": "string" },
+          "value": { "oneOf": [{ "type": "string" }, { "type": "number" }] },
+          "icon": { "type": "string" },
+          "variant": { "type": "string" },
+          "delta": { "type": "number" },
+          "deltaLabel": { "type": "string" }
+        }
+      },
+      "EnrollmentFunnel": {
+        "type": "object",
+        "required": ["stage", "count"],
+        "properties": {
+          "stage": { "type": "string" },
+          "count": { "type": "integer" }
+        }
+      },
+      "ClassDistribution": {
+        "type": "object",
+        "required": ["className", "students"],
+        "properties": {
+          "className": { "type": "string" },
+          "students": { "type": "integer" }
+        }
+      },
+      "SisActivity": {
+        "type": "object",
+        "required": ["message", "time", "type"],
+        "properties": {
+          "message": { "type": "string" },
+          "time": { "type": "string" },
+          "type": { "type": "string" }
+        }
+      },
+      "RiskAlert": {
+        "type": "object",
+        "required": ["title", "description"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      },
+      "AcademicYearLock": {
+        "type": "object",
+        "required": ["year", "locked"],
+        "properties": {
+          "year": { "type": "string", "example": "2025-26" },
+          "locked": { "type": "boolean" },
+          "lockedAt": { "type": "string", "format": "date-time" },
+          "lockedBy": { "type": "string" }
+        }
+      },
+      "AuditLog": {
+        "allOf": [
+          { "$ref": "#/components/schemas/AuditLogCreate" },
+          {
+            "type": "object",
+            "required": ["id", "timestamp"],
+            "properties": {
+              "id": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" }
+            }
+          }
+        ]
+      },
+      "AuditLogCreate": {
+        "type": "object",
+        "required": ["action", "entityType", "entityId"],
+        "properties": {
+          "action": { "type": "string" },
+          "entityType": { "type": "string" },
+          "entityId": { "type": "string" },
+          "actor": { "type": "string" },
+          "changes": { "type": "object", "additionalProperties": true }
+        }
+      },
+      "StudentPromotionRequest": {
+        "type": "object",
+        "required": ["fromAcademicYear", "toAcademicYear", "students"],
+        "properties": {
+          "fromAcademicYear": { "type": "string" },
+          "toAcademicYear": { "type": "string" },
+          "students": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          }
+        },
+        "additionalProperties": true
+      },
+      "PromotionBatch": {
+        "type": "object",
+        "required": ["batchId"],
+        "properties": {
+          "batchId": { "type": "string", "example": "PROMO_20260607_001" }
+        }
+      },
+      "ClassPromotionApplyRequest": {
+        "type": "object",
+        "required": ["fromYear", "toYear", "rows"],
+        "properties": {
+          "fromYear": { "type": "string" },
+          "toYear": { "type": "string" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StaffPromotionRow" }
+          }
+        }
+      },
+      "StaffPromotionRow": {
+        "type": "object",
+        "required": ["employeeId", "displayName", "fromAssignments", "targetAssignments", "status"],
+        "properties": {
+          "employeeId": { "type": "string" },
+          "displayName": { "type": "string" },
+          "fromAssignments": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+          "targetAssignments": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+          "status": { "type": "string" }
+        }
+      },
+      "PayrollRun": {
+        "type": "object",
+        "required": ["id", "month", "status", "entries"],
+        "properties": {
+          "id": { "type": "string" },
+          "month": { "type": "string", "example": "2026-06" },
+          "generatedAt": { "type": "string", "format": "date-time" },
+          "generatedBy": { "type": "string" },
+          "approvedAt": { "type": "string", "format": "date-time" },
+          "approvedBy": { "type": "string" },
+          "paidAt": { "type": "string", "format": "date-time" },
+          "status": { "type": "string", "enum": ["DRAFT", "APPROVED", "PAID"] },
+          "entries": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "PayScale": {
+        "type": "object",
+        "required": ["id", "name", "effectiveFrom", "components", "defaultGross"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "effectiveFrom": { "type": "string", "format": "date" },
+          "components": {
+            "type": "object",
+            "required": ["basicPct", "hraPct", "allowancesPct"],
+            "properties": {
+              "basicPct": { "type": "number" },
+              "hraPct": { "type": "number" },
+              "allowancesPct": { "type": "number" }
+            }
+          },
+          "defaultGross": { "type": "number" }
+        }
+      },
+      "PayrollStaff": {
+        "type": "object",
+        "required": ["id", "name", "role", "department", "active"],
+        "properties": {
+          "id": { "type": "string", "example": "STF-001" },
+          "name": { "type": "string" },
+          "role": { "type": "string" },
+          "department": { "type": "string" },
+          "bankAccountNo": { "type": "string" },
+          "bankName": { "type": "string" },
+          "ifscCode": { "type": "string" },
+          "active": { "type": "boolean" },
+          "joiningDate": { "type": "string", "format": "date" }
+        }
+      },
+      "StaffSalaryProfile": {
+        "type": "object",
+        "required": ["staffId", "payScaleId", "active"],
+        "properties": {
+          "staffId": { "type": "string", "example": "STF-001" },
+          "staffName": { "type": "string" },
+          "role": { "type": "string" },
+          "payScaleId": { "type": "string" },
+          "active": { "type": "boolean" },
+          "grossOverride": { "type": "number" }
+        },
+        "additionalProperties": true
+      },
+      "Payslip": {
+        "type": "object",
+        "required": ["id", "month", "staffId", "staffName", "grossPay", "totalDeductions", "netPay", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "month": { "type": "string", "example": "2026-06" },
+          "staffId": { "type": "string" },
+          "staffName": { "type": "string" },
+          "role": { "type": "string" },
+          "department": { "type": "string" },
+          "attendance": { "type": "object", "additionalProperties": true },
+          "earnings": { "type": "object", "additionalProperties": { "type": "number" } },
+          "deductions": { "type": "object", "additionalProperties": { "type": "number" } },
+          "grossPay": { "type": "number" },
+          "totalDeductions": { "type": "number" },
+          "netPay": { "type": "number" },
+          "paymentMode": { "type": "string" },
+          "bankRef": { "type": "string" },
+          "audit": { "type": "object", "additionalProperties": true },
+          "status": { "type": "string" }
+        }
+      },
+      "Branch": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

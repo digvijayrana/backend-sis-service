@@ -1,0 +1,5533 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Vidhya SIS API",
+    "version": "1.0.0",
+    "description": "API for Vidhya Student Information System. Each operation includes x-backend-status: implemented means the route exists in sis-service/src/routes; needs-create means the UI expects the API but the backend route is not implemented yet."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "API is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "UP"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "System"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "core/services/auth.service.ts"
+        ]
+      }
+    },
+    "/api/applicants": {
+      "get": {
+        "summary": "List applicants",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYear",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "class",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of applicants",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Applicant"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "size": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Applicants"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/admission/services/admission.service.ts",
+          "admin/sis/services/applicant.service.ts"
+        ]
+      },
+      "post": {
+        "summary": "Create applicant",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicantInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Applicant created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "studentId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Applicants"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/admission/services/admission.service.ts",
+          "admin/sis/services/applicant.service.ts"
+        ]
+      }
+    },
+    "/api/applicants/{id}": {
+      "get": {
+        "summary": "Get applicant by ID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Applicant details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Applicant"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Applicants"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      },
+      "put": {
+        "summary": "Update applicant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicantInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Applicant updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "applicantId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Applicants"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      },
+      "delete": {
+        "summary": "Delete applicant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Applicant deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Applicants"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/applicants/{id}/documents": {
+      "post": {
+        "summary": "Upload document for applicant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "birthCertificate"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Document uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "uploaded": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Applicants"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/students": {
+      "get": {
+        "summary": "List students",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYear",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "class",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of students",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Student"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "size": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Students"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/services/student.service.ts",
+          "core/services/student.service.ts"
+        ]
+      },
+      "post": {
+        "summary": "Create student",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Student created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Student"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Students"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/services/student.service.ts",
+          "core/services/student.service.ts"
+        ]
+      }
+    },
+    "/api/classes": {
+      "get": {
+        "summary": "List classes",
+        "responses": {
+          "200": {
+            "description": "List of classes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Class"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Classes"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/services/class.service.ts"
+        ]
+      }
+    },
+    "/api/classes/studentList": {
+      "get": {
+        "summary": "Get students by class and section",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "classId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sectionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of students",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Student"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Classes"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/classes/sectionDetails": {
+      "get": {
+        "summary": "Get section details",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Section details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Classes"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/sections": {
+      "get": {
+        "summary": "List sections",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "classId",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of sections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Section"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Sections"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/services/class.service.ts"
+        ]
+      }
+    },
+    "/api/fees/plans": {
+      "get": {
+        "summary": "List fee plans",
+        "responses": {
+          "200": {
+            "description": "List of fee plans",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeePlan"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Fees"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/guardians": {
+      "get": {
+        "summary": "Search guardians",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of guardians",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Guardian"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Guardians"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/services/guardian.service.ts"
+        ]
+      },
+      "post": {
+        "summary": "Create guardian",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardianInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Guardian created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Guardian"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Guardians"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/services/guardian.service.ts"
+        ]
+      }
+    },
+    "/api/guardians/{id}": {
+      "get": {
+        "summary": "Get guardian by ID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Guardian details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Guardian"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Guardians"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/staff": {
+      "get": {
+        "summary": "List staff",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of staff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "tenantId": {
+                      "type": "string"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Staff"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Staff"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/services/staff.service.ts"
+        ]
+      },
+      "post": {
+        "summary": "Create staff",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Staff created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Staff"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Staff"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/sis/services/staff.service.ts"
+        ]
+      }
+    },
+    "/api/applicants/admissionStatus": {
+      "get": {
+        "summary": "List applicant admission statuses",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of admission statuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Applicants"
+        ],
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/students/{id}": {
+      "get": {
+        "summary": "Get student by ID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Student details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Student"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Students"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      },
+      "put": {
+        "summary": "Update student",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated student",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Student"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Students"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      },
+      "delete": {
+        "summary": "Delete student",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted student",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Student"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Students"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/staff/{id}": {
+      "get": {
+        "summary": "Get staff by ID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Staff details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Staff"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Staff"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      },
+      "put": {
+        "summary": "Update staff",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated staff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Staff"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Staff"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/fee-structures": {
+      "get": {
+        "summary": "List fee structures",
+        "responses": {
+          "200": {
+            "description": "Fee structures",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeeStructure"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/fee.service.ts"
+        ]
+      },
+      "post": {
+        "summary": "Create fee structure",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeStructureInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Fee structure created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStructure"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/fee.service.ts"
+        ]
+      }
+    },
+    "/api/finance/fee-structures/{id}": {
+      "get": {
+        "summary": "Get fee structure by ID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fee structure details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStructure"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      },
+      "put": {
+        "summary": "Update fee structure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeStructureInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fee structure updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStructure"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/fee-demands": {
+      "get": {
+        "summary": "List fee demands",
+        "responses": {
+          "200": {
+            "description": "Fee demands",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeeDemand"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/fee-demand.service.ts"
+        ]
+      },
+      "post": {
+        "summary": "Create fee demand",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeDemandInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Fee demand created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeDemand"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/fee-demand.service.ts"
+        ]
+      }
+    },
+    "/api/finance/fee-demands/{id}": {
+      "get": {
+        "summary": "Get fee demand by ID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fee demand details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeDemand"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      },
+      "put": {
+        "summary": "Update fee demand",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeDemandInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fee demand updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeDemand"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payments": {
+      "get": {
+        "summary": "List payments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tenantId",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Payment"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payments/{id}": {
+      "get": {
+        "summary": "Get payment by ID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/refunds": {
+      "get": {
+        "summary": "List refunds",
+        "responses": {
+          "200": {
+            "description": "Refund requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Refund"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/refund.service.ts"
+        ]
+      },
+      "post": {
+        "summary": "Create refund request",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Refund created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/refund.service.ts"
+        ]
+      }
+    },
+    "/api/finance/refunds/{id}": {
+      "get": {
+        "summary": "Get refund by ID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Refund details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      },
+      "put": {
+        "summary": "Update refund request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Refund updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/reconciliations": {
+      "get": {
+        "summary": "List reconciliations",
+        "responses": {
+          "200": {
+            "description": "Reconciliation records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reconciliation"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/reconciliation.service.ts"
+        ]
+      },
+      "post": {
+        "summary": "Create reconciliation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconciliationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reconciliation created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reconciliation"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/reconciliation.service.ts"
+        ]
+      }
+    },
+    "/api/finance/settings/{key}": {
+      "get": {
+        "summary": "Get finance setting by key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Finance setting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSetting"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/finance-settings.service.ts"
+        ]
+      },
+      "put": {
+        "summary": "Save finance setting",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinanceSettingInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Finance setting saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSetting"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/finance-settings.service.ts"
+        ]
+      }
+    },
+    "/api/finance/cashier/class-fees": {
+      "get": {
+        "summary": "Get class fee status for cashier",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "classId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sectionId",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Class fee status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashierClassFeeStatus"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/cashier/services/cashier.service.ts"
+        ]
+      }
+    },
+    "/api/finance/reports/{id}": {
+      "get": {
+        "summary": "Get finance report by ID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenantId",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Finance"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": [
+          "admin/finance/services/report.service.ts"
+        ]
+      }
+    },
+    "/api/admissions": {
+      "post": {
+        "summary": "Create admission",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmissionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Admission created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "admissionId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Admissions"
+        ],
+        "x-backend-status": "implemented",
+        "x-backend-route": "exists in sis-service/src/routes",
+        "x-ui-used-by": []
+      },
+      "put": {
+        "tags": [
+          "Admissions"
+        ],
+        "summary": "Update admission draft or submitted admission",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmissionDraftInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Admission updated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "components": {
+      "securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT"
+        }
+      },
+      "schemas": {
+        "Applicant": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "applicantNo": {
+              "type": "string"
+            },
+            "firstName": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "middleName": {
+              "type": "string"
+            },
+            "dob": {
+              "type": "string",
+              "format": "date"
+            },
+            "gender": {
+              "type": "string"
+            },
+            "religion": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            },
+            "tenantId": {
+              "type": "string"
+            },
+            "academicYear": {
+              "type": "string"
+            },
+            "classId": {
+              "type": "string"
+            },
+            "sectionId": {
+              "type": "string"
+            },
+            "guardianId": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "documents": {
+              "$ref": "#/components/schemas/Documents"
+            }
+          }
+        },
+        "ApplicantInput": {
+          "type": "object",
+          "required": [
+            "student",
+            "enrollment",
+            "guardians",
+            "documents",
+            "fees",
+            "tenantId"
+          ],
+          "properties": {
+            "student": {
+              "type": "object",
+              "properties": {
+                "firstName": {
+                  "type": "string"
+                },
+                "middleName": {
+                  "type": "string"
+                },
+                "lastName": {
+                  "type": "string"
+                },
+                "dateOfBirth": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "gender": {
+                  "type": "string"
+                },
+                "bloodGroup": {
+                  "type": "string"
+                },
+                "motherTongue": {
+                  "type": "string"
+                },
+                "nationality": {
+                  "type": "string"
+                },
+                "previousSchool": {
+                  "type": "string"
+                },
+                "contact": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "religion": {
+                  "type": "string"
+                },
+                "admissionNumber": {
+                  "type": "string"
+                }
+              }
+            },
+            "enrollment": {
+              "type": "object",
+              "properties": {
+                "academicYear": {
+                  "type": "string"
+                },
+                "classId": {
+                  "type": "string"
+                },
+                "sectionId": {
+                  "type": "string"
+                },
+                "admissionType": {
+                  "type": "string"
+                },
+                "house": {
+                  "type": "string"
+                },
+                "medium": {
+                  "type": "string"
+                }
+              }
+            },
+            "guardians": {
+              "type": "object",
+              "properties": {
+                "guardianId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "guardianEmail": {
+                  "type": "string"
+                },
+                "emergencyContact": {
+                  "type": "boolean"
+                },
+                "pickupAllowed": {
+                  "type": "boolean"
+                },
+                "feeResponsible": {
+                  "type": "boolean"
+                },
+                "academicResponsible": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "documents": {
+              "type": "object",
+              "properties": {
+                "birthCertificate": {
+                  "type": "string"
+                },
+                "studentAadhaar": {
+                  "type": "string"
+                },
+                "studentPhoto": {
+                  "type": "string"
+                }
+              }
+            },
+            "fees": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "concessionAmount": {
+                  "type": "number"
+                },
+                "paidAmount": {
+                  "type": "number"
+                },
+                "dueAmount": {
+                  "type": "number"
+                },
+                "plan": {
+                  "type": "string"
+                }
+              }
+            },
+            "status": {
+              "type": "string"
+            },
+            "tenantId": {
+              "type": "string"
+            }
+          }
+        },
+        "Student": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "admissionNo": {
+              "type": "string"
+            },
+            "firstName": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "dob": {
+              "type": "string",
+              "format": "date"
+            },
+            "gender": {
+              "type": "string"
+            },
+            "tenantId": {
+              "type": "string"
+            }
+          }
+        },
+        "StudentInput": {
+          "type": "object",
+          "properties": {
+            "firstName": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "tenantId": {
+              "type": "string"
+            }
+          }
+        },
+        "Class": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "Section": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "classId": {
+              "type": "string"
+            }
+          }
+        },
+        "FeePlan": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            }
+          }
+        },
+        "Guardian": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            }
+          }
+        },
+        "GuardianInput": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            }
+          }
+        },
+        "Staff": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            }
+          }
+        },
+        "StaffInput": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            },
+            "tenantId": {
+              "type": "string"
+            }
+          }
+        },
+        "FeeStructure": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "description": {
+              "type": "string"
+            }
+          }
+        },
+        "FeeStructureInput": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "description": {
+              "type": "string"
+            }
+          }
+        },
+        "FeeDemand": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "studentId": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "dueDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        },
+        "FeeDemandInput": {
+          "type": "object",
+          "properties": {
+            "studentId": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "dueDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        },
+        "Payment": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "invoiceId": {
+              "type": "string"
+            },
+            "studentId": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "paymentDate": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        },
+        "Refund": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "paymentId": {
+              "type": "string"
+            },
+            "studentId": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        },
+        "RefundInput": {
+          "type": "object",
+          "properties": {
+            "paymentId": {
+              "type": "string"
+            },
+            "studentId": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        },
+        "Reconciliation": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "matchedCount": {
+              "type": "integer"
+            }
+          }
+        },
+        "ReconciliationInput": {
+          "type": "object",
+          "properties": {
+            "details": {
+              "type": "object"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        },
+        "FinanceSetting": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "tenantId": {
+              "type": "string"
+            }
+          }
+        },
+        "FinanceSettingInput": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        "CashierClassFeeStatus": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string"
+            },
+            "classId": {
+              "type": "string"
+            },
+            "sectionId": {
+              "type": "string"
+            },
+            "totalStudents": {
+              "type": "integer"
+            },
+            "paidCount": {
+              "type": "integer"
+            },
+            "dueCount": {
+              "type": "integer"
+            }
+          }
+        },
+        "AdmissionInput": {
+          "type": "object",
+          "properties": {
+            "applicantId": {
+              "type": "string"
+            },
+            "admissionDate": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "Documents": {
+          "type": "object",
+          "properties": {
+            "birthCertificate": {
+              "type": "string"
+            },
+            "studentAadhaar": {
+              "type": "string"
+            },
+            "studentPhoto": {
+              "type": "string"
+            }
+          }
+        },
+        "ErrorResponse": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "responses": {
+        "BadRequest": {
+          "description": "Bad Request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              }
+            }
+          }
+        },
+        "Unauthorized": {
+          "description": "Unauthorized",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              }
+            }
+          }
+        },
+        "Forbidden": {
+          "description": "Forbidden",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              }
+            }
+          }
+        },
+        "NotFound": {
+          "description": "Not Found",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              }
+            }
+          }
+        },
+        "InternalServerError": {
+          "description": "Internal Server Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/stats": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Load admin dashboard summary stats",
+        "responses": {
+          "200": {
+            "description": "Dashboard totals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardStats"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/sis-dashboard/kpis": {
+      "get": {
+        "tags": [
+          "SIS Dashboard"
+        ],
+        "summary": "List SIS KPI cards",
+        "responses": {
+          "200": {
+            "description": "SIS KPIs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SisKpi"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/sis-dashboard/enrollment-funnel": {
+      "get": {
+        "tags": [
+          "SIS Dashboard"
+        ],
+        "summary": "Get enrollment funnel counts",
+        "responses": {
+          "200": {
+            "description": "Enrollment funnel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnrollmentFunnel"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/sis-dashboard/class-distribution": {
+      "get": {
+        "tags": [
+          "SIS Dashboard"
+        ],
+        "summary": "Get student distribution by class",
+        "responses": {
+          "200": {
+            "description": "Class distribution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClassDistribution"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/sis-dashboard/activities": {
+      "get": {
+        "tags": [
+          "SIS Dashboard"
+        ],
+        "summary": "List recent SIS activity",
+        "responses": {
+          "200": {
+            "description": "Recent activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SisActivity"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/sis-dashboard/risk-alerts": {
+      "get": {
+        "tags": [
+          "SIS Dashboard"
+        ],
+        "summary": "List SIS risk alerts",
+        "responses": {
+          "200": {
+            "description": "Risk alerts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RiskAlert"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/settings/academic-year-locks": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "List academic-year lock status",
+        "responses": {
+          "200": {
+            "description": "Academic-year lock rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AcademicYearLock"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/settings/academic-year-locks/{year}/lock": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Lock an academic year",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcademicYearPath"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Locked"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "No fields required for this action endpoint."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/academic-year-locks/{year}/unlock": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Unlock an academic year",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcademicYearPath"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unlocked"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "No fields required for this action endpoint."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit-logs": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "summary": "List audit logs",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "entityType",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entityId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditLog"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      },
+      "post": {
+        "tags": [
+          "Audit"
+        ],
+        "summary": "Create audit log entry",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditLogCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created audit entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLog"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/student-promotions/bulk": {
+      "post": {
+        "tags": [
+          "Promotion"
+        ],
+        "summary": "Promote students in bulk",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentPromotionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Promotion batch accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionBatch"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/class-promotions/apply": {
+      "post": {
+        "tags": [
+          "Promotion"
+        ],
+        "summary": "Apply staff class assignment promotions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassPromotionApplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Applied"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/class-promotions/export": {
+      "post": {
+        "tags": [
+          "Promotion"
+        ],
+        "summary": "Export staff promotion rows as CSV",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "rows"
+                ],
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/StaffPromotionRow"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CSV file",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payroll/runs": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "List payroll runs",
+        "responses": {
+          "200": {
+            "description": "Payroll runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayrollRun"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      },
+      "post": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Generate payroll for a month",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "month"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "example": "2026-06"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Generated payroll run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollRun"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payroll/runs/{id}": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Get payroll run by ID",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payroll run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollRun"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payroll/runs/{id}/approve": {
+      "post": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Approve payroll run",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approved payroll run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollRun"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "No fields required for this action endpoint."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/runs/{id}/pay": {
+      "post": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Mark payroll run as paid",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paid payroll run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollRun"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "No fields required for this action endpoint."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/payroll/pay-scales": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "List pay scales",
+        "responses": {
+          "200": {
+            "description": "Pay scales",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayScale"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payroll/pay-scales/{id}": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Get pay scale by ID",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pay scale",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayScale"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      },
+      "put": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Create or update pay scale",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayScale"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payroll/staff": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "List staff available for payroll",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "active",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payroll staff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayrollStaff"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payroll/staff/{id}": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Get payroll staff member",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payroll staff member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollStaff"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payroll/staff-salary-profiles/{staffId}": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Get staff salary profile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StaffIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Salary profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSalaryProfile"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      },
+      "put": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Create or update staff salary profile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StaffIdPath"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payroll/payslips": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "List payslips",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "staffId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "schema": {
+              "type": "string",
+              "example": "2026-06"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payslips",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Payslip"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/payroll/payslips/{id}": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "Get payslip by ID",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payslip",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payslip"
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/students/imports": {
+      "post": {
+        "tags": [
+          "Promotion"
+        ],
+        "summary": "Import students from parsed rows",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "rows"
+                ],
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Import result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "imported"
+                  ],
+                  "properties": {
+                    "imported": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/school-config/branches": {
+      "get": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "List branches",
+        "responses": {
+          "200": {
+            "description": "Branches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Branch"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      },
+      "post": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "Create branch",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/school-config/classes": {
+      "get": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "List configured classes",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonArray"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      },
+      "post": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "Create configured class",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/school-config/sections": {
+      "get": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "List configured sections",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonArray"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      },
+      "post": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "Create configured section",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/school-config/academic-years": {
+      "get": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "List academic years",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonArray"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      },
+      "post": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "Create academic year",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/communications/messages": {
+      "post": {
+        "tags": [
+          "Communication"
+        ],
+        "summary": "Send class or section message",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "202": {
+            "description": "Queued"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/teachers": {
+      "get": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "List teachers for assignment pickers",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonArray"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/teachers/assignments": {
+      "post": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "Assign teacher to class or section",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "description": "Assigned"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/classes/{id}/roster": {
+      "get": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "Get class roster",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonArray"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/classes/{id}/teacher": {
+      "put": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "Update class teacher",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/classes/{id}/attendance": {
+      "put": {
+        "tags": [
+          "School Configuration"
+        ],
+        "summary": "Update class roster attendance statuses",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/attendance": {
+      "post": {
+        "tags": [
+          "SIS Dashboard"
+        ],
+        "summary": "Save class attendance",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/reconciliations/{id}/matches": {
+      "get": {
+        "tags": [
+          "Finance Utilities"
+        ],
+        "summary": "List reconciliation matches",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonArray"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      },
+      "post": {
+        "tags": [
+          "Finance Utilities"
+        ],
+        "summary": "Create manual reconciliation match",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/reconciliations/{id}/suggestions": {
+      "get": {
+        "tags": [
+          "Finance Utilities"
+        ],
+        "summary": "Get reconciliation match suggestions",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonArray"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/finance/reports": {
+      "get": {
+        "tags": [
+          "Finance Utilities"
+        ],
+        "summary": "List finance report configurations",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonArray"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    },
+    "/api/admissions/draft": {
+      "post": {
+        "tags": [
+          "Admissions"
+        ],
+        "summary": "Save admission draft",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmissionDraftInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Draft saved"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "x-backend-status": "needs-create",
+        "x-backend-route": "create backend route/service/repository",
+        "x-ui-used-by": []
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "System"
+    },
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Applicants"
+    },
+    {
+      "name": "Students"
+    },
+    {
+      "name": "Admissions"
+    },
+    {
+      "name": "Classes"
+    },
+    {
+      "name": "Sections"
+    },
+    {
+      "name": "Guardians"
+    },
+    {
+      "name": "Staff"
+    },
+    {
+      "name": "Fees"
+    },
+    {
+      "name": "Finance"
+    },
+    {
+      "name": "Dashboard"
+    },
+    {
+      "name": "Settings"
+    },
+    {
+      "name": "Audit"
+    },
+    {
+      "name": "Promotion"
+    },
+    {
+      "name": "Payroll"
+    },
+    {
+      "name": "Communication"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "ApplicantInput": {
+        "type": "object",
+        "description": "Flat payload currently sent by the admission UI to POST /api/applicants. Backend stores this as a student/applicant row.",
+        "required": [
+          "firstName",
+          "lastName",
+          "class_id",
+          "section_id",
+          "tenantId"
+        ],
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "Aarav"
+          },
+          "middleName": {
+            "type": "string",
+            "example": ""
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Sharma"
+          },
+          "dob": {
+            "type": "string",
+            "format": "date",
+            "example": "2014-02-10"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "Male",
+              "Female",
+              "Other"
+            ],
+            "example": "Male"
+          },
+          "category": {
+            "type": "string",
+            "example": "General"
+          },
+          "religion": {
+            "type": "string",
+            "example": "Hindu"
+          },
+          "address": {
+            "type": "string",
+            "example": "Bengaluru"
+          },
+          "class_id": {
+            "type": "string",
+            "description": "Backend class UUID selected by UI"
+          },
+          "section_id": {
+            "type": "string",
+            "description": "Backend section UUID selected by UI"
+          },
+          "guardian_id": {
+            "type": "string",
+            "description": "Existing guardian UUID selected by UI"
+          },
+          "admissionNo": {
+            "type": "string",
+            "example": "ADM-123456"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "documents": {
+            "$ref": "#/components/schemas/Documents"
+          }
+        }
+      },
+      "AdmissionDraftInput": {
+        "type": "object",
+        "description": "Nested admission wizard payload used by save-draft/update UI. Backend route still needs to be created.",
+        "required": [
+          "student",
+          "enrollment",
+          "guardians",
+          "documents",
+          "fees",
+          "tenantId"
+        ],
+        "properties": {
+          "student": {
+            "type": "object",
+            "required": [
+              "firstName",
+              "lastName",
+              "gender",
+              "dob"
+            ],
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "middleName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "dob": {
+                "type": "string",
+                "format": "date"
+              },
+              "dateOfBirth": {
+                "type": "string",
+                "format": "date",
+                "deprecated": true
+              },
+              "gender": {
+                "type": "string",
+                "enum": [
+                  "MALE",
+                  "FEMALE",
+                  "OTHER"
+                ]
+              },
+              "category": {
+                "type": "string"
+              },
+              "religion": {
+                "type": "string"
+              },
+              "address": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "string"
+                  },
+                  "permanent": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "enrollment": {
+            "type": "object",
+            "required": [
+              "classId",
+              "sectionId",
+              "academicYear"
+            ],
+            "properties": {
+              "academicYear": {
+                "type": "string",
+                "example": "2025-26"
+              },
+              "classId": {
+                "type": "string"
+              },
+              "sectionId": {
+                "type": "string"
+              },
+              "admissionNumber": {
+                "type": "string"
+              },
+              "admissionType": {
+                "type": "string"
+              },
+              "house": {
+                "type": "string"
+              },
+              "medium": {
+                "type": "string"
+              }
+            }
+          },
+          "guardians": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "guardianId": {
+                  "type": "string"
+                },
+                "isPrimary": {
+                  "type": "boolean"
+                },
+                "relationship": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "mobile": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "fileName": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "fees": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          }
+        }
+      },
+      "StudentInput": {
+        "type": "object",
+        "required": [
+          "tenantId",
+          "firstName",
+          "lastName"
+        ],
+        "properties": {
+          "tenantId": {
+            "type": "string"
+          },
+          "admissionNo": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "dob": {
+            "type": "string",
+            "format": "date"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "MALE",
+              "FEMALE",
+              "OTHER",
+              "Male",
+              "Female",
+              "Other"
+            ]
+          },
+          "classId": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "ALUMNI"
+            ]
+          },
+          "address": {
+            "type": "string"
+          },
+          "guardianId": {
+            "type": "string"
+          }
+        }
+      },
+      "StaffInput": {
+        "type": "object",
+        "required": [
+          "tenantId",
+          "name",
+          "role"
+        ],
+        "properties": {
+          "tenantId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Mapped from UI displayName/firstName + lastName"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "TEACHER",
+              "ADMIN",
+              "HR",
+              "SUPPORT",
+              "PRINCIPAL",
+              "ACCOUNTANT",
+              "TRANSPORT",
+              "LIBRARIAN",
+              "COUNSELLOR"
+            ]
+          },
+          "joining_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "salary": {
+            "type": "number"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "class_id": {
+            "type": "string",
+            "description": "Optional class teacher mapping"
+          },
+          "section_id": {
+            "type": "string",
+            "description": "Optional class teacher mapping"
+          },
+          "is_class_teacher": {
+            "type": "boolean"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "UI field; map to name before sending to existing backend"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "UI field; map to name before sending to existing backend"
+          },
+          "primaryMobile": {
+            "type": "string",
+            "description": "UI field; map to phone"
+          },
+          "primaryEmail": {
+            "type": "string",
+            "description": "UI field; map to email"
+          },
+          "dateOfJoining": {
+            "type": "string",
+            "format": "date",
+            "description": "UI field; map to joining_date"
+          },
+          "employmentType": {
+            "type": "string"
+          },
+          "department": {
+            "type": "string"
+          },
+          "designation": {
+            "type": "string"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "GuardianInput": {
+        "type": "object",
+        "required": [
+          "first_name",
+          "mobile"
+        ],
+        "properties": {
+          "first_name": {
+            "type": "string"
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "relationship": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "is_primary": {
+            "type": "boolean"
+          },
+          "pickup_allowed": {
+            "type": "boolean"
+          },
+          "fee_responsible": {
+            "type": "boolean"
+          },
+          "academic_responsible": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FeeStructureInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "academicYear",
+          "components"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "internalNotes": {
+            "type": "string",
+            "description": "UI alias for description"
+          },
+          "academicYear": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string"
+          },
+          "applicableClasses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "totalAmount": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "FeeDemandInput": {
+        "type": "object",
+        "required": [
+          "studentId",
+          "academicYear",
+          "feeStructureId"
+        ],
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "admissionNo": {
+            "type": "string"
+          },
+          "guardianName": {
+            "type": "string"
+          },
+          "guardianMobile": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "academicYear": {
+            "type": "string"
+          },
+          "feeStructureId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "totalAmount": {
+            "type": "number",
+            "description": "UI sends this; backend stores amount"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ISSUED",
+              "PARTIALLY_PAID",
+              "PAID",
+              "OVERDUE",
+              "CANCELLED"
+            ]
+          }
+        }
+      },
+      "RefundInput": {
+        "type": "object",
+        "required": [
+          "studentId",
+          "paymentId",
+          "amount",
+          "reason"
+        ],
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "APPROVED",
+              "REJECTED",
+              "PROCESSED"
+            ]
+          },
+          "remarks": {
+            "type": "string"
+          },
+          "approvalNote": {
+            "type": "string",
+            "description": "UI alias for remarks"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReconciliationInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "statementPeriod": {
+            "type": "string",
+            "description": "UI alias for period"
+          },
+          "demands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "discrepancies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "FinanceSettingInput": {
+        "description": "The finance settings UI sends the setting value directly, usually an array, not wrapped in { value }.",
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": true
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "Documents": {
+        "type": "object",
+        "properties": {
+          "birthCertificate": {
+            "type": "string",
+            "nullable": true
+          },
+          "aadhaarCard": {
+            "type": "string",
+            "nullable": true
+          },
+          "photo": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentAadhaar": {
+            "type": "string",
+            "nullable": true,
+            "deprecated": true
+          },
+          "studentPhoto": {
+            "type": "string",
+            "nullable": true,
+            "deprecated": true
+          }
+        }
+      },
+      "DashboardStats": {
+        "type": "object",
+        "required": [
+          "students",
+          "teachers",
+          "attendancePercent",
+          "monthlyRevenue"
+        ],
+        "properties": {
+          "students": {
+            "type": "integer",
+            "example": 1240
+          },
+          "teachers": {
+            "type": "integer",
+            "example": 68
+          },
+          "attendancePercent": {
+            "type": "number",
+            "example": 92
+          },
+          "monthlyRevenue": {
+            "type": "number",
+            "example": 185000
+          }
+        }
+      },
+      "SisKpi": {
+        "type": "object",
+        "required": [
+          "title",
+          "value",
+          "variant"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "icon": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "delta": {
+            "type": "number"
+          },
+          "deltaLabel": {
+            "type": "string"
+          }
+        }
+      },
+      "EnrollmentFunnel": {
+        "type": "object",
+        "required": [
+          "stage",
+          "count"
+        ],
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      },
+      "ClassDistribution": {
+        "type": "object",
+        "required": [
+          "className",
+          "students"
+        ],
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "students": {
+            "type": "integer"
+          }
+        }
+      },
+      "SisActivity": {
+        "type": "object",
+        "required": [
+          "message",
+          "time",
+          "type"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "RiskAlert": {
+        "type": "object",
+        "required": [
+          "title",
+          "description"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "AcademicYearLock": {
+        "type": "object",
+        "required": [
+          "year",
+          "locked"
+        ],
+        "properties": {
+          "year": {
+            "type": "string",
+            "example": "2025-26"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "lockedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lockedBy": {
+            "type": "string"
+          }
+        }
+      },
+      "AuditLog": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AuditLogCreate"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "timestamp"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "AuditLogCreate": {
+        "type": "object",
+        "required": [
+          "action",
+          "entityType",
+          "entityId"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "StudentPromotionRequest": {
+        "type": "object",
+        "required": [
+          "fromAcademicYear",
+          "toAcademicYear",
+          "students"
+        ],
+        "properties": {
+          "fromAcademicYear": {
+            "type": "string"
+          },
+          "toAcademicYear": {
+            "type": "string"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "PromotionBatch": {
+        "type": "object",
+        "required": [
+          "batchId"
+        ],
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "example": "PROMO_20260607_001"
+          }
+        }
+      },
+      "ClassPromotionApplyRequest": {
+        "type": "object",
+        "required": [
+          "fromYear",
+          "toYear",
+          "rows"
+        ],
+        "properties": {
+          "fromYear": {
+            "type": "string"
+          },
+          "toYear": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffPromotionRow"
+            }
+          }
+        }
+      },
+      "StaffPromotionRow": {
+        "type": "object",
+        "required": [
+          "employeeId",
+          "displayName",
+          "fromAssignments",
+          "targetAssignments",
+          "status"
+        ],
+        "properties": {
+          "employeeId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "fromAssignments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "targetAssignments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "PayrollRun": {
+        "type": "object",
+        "required": [
+          "id",
+          "month",
+          "status",
+          "entries"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "example": "2026-06"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "generatedBy": {
+            "type": "string"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvedBy": {
+            "type": "string"
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "PAID"
+            ]
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "PayScale": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "effectiveFrom",
+          "components",
+          "defaultGross"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "components": {
+            "type": "object",
+            "required": [
+              "basicPct",
+              "hraPct",
+              "allowancesPct"
+            ],
+            "properties": {
+              "basicPct": {
+                "type": "number"
+              },
+              "hraPct": {
+                "type": "number"
+              },
+              "allowancesPct": {
+                "type": "number"
+              }
+            }
+          },
+          "defaultGross": {
+            "type": "number"
+          }
+        }
+      },
+      "PayrollStaff": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "department",
+          "active"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "STF-001"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "department": {
+            "type": "string"
+          },
+          "bankAccountNo": {
+            "type": "string"
+          },
+          "bankName": {
+            "type": "string"
+          },
+          "ifscCode": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "joiningDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "StaffSalaryProfile": {
+        "type": "object",
+        "required": [
+          "staffId",
+          "payScaleId",
+          "active"
+        ],
+        "properties": {
+          "staffId": {
+            "type": "string",
+            "example": "STF-001"
+          },
+          "staffName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "payScaleId": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "grossOverride": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Payslip": {
+        "type": "object",
+        "required": [
+          "id",
+          "month",
+          "staffId",
+          "staffName",
+          "grossPay",
+          "totalDeductions",
+          "netPay",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "example": "2026-06"
+          },
+          "staffId": {
+            "type": "string"
+          },
+          "staffName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "department": {
+            "type": "string"
+          },
+          "attendance": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "earnings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "deductions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "grossPay": {
+            "type": "number"
+          },
+          "totalDeductions": {
+            "type": "number"
+          },
+          "netPay": {
+            "type": "number"
+          },
+          "paymentMode": {
+            "type": "string"
+          },
+          "bankRef": {
+            "type": "string"
+          },
+          "audit": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Branch": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "parameters": {
+      "IdPath": {
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "AcademicYearPath": {
+        "in": "path",
+        "name": "year",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "example": "2025-26"
+        }
+      },
+      "StaffIdPath": {
+        "in": "path",
+        "name": "staffId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "example": "STF-001"
+        }
+      }
+    },
+    "requestBodies": {
+      "JsonObject": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "JsonArray": {
+        "description": "List response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,376 @@
+{
+  "info": {
+    "_postman_id": "vidhya-sis-api",
+    "name": "Vidhya SIS API",
+    "description": "Vidhya Student Information System API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login and obtain JWT token"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Applicants",
+      "item": [
+        {
+          "name": "List Applicants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/applicants?page=1&size=10&academicYear=2024&class=10&status=DRAFT&search=John",
+              "host": ["{{baseUrl}}"],
+              "path": ["applicants"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "size",
+                  "value": "10",
+                  "disabled": false
+                },
+                {
+                  "key": "academicYear",
+                  "value": "2024",
+                  "disabled": true
+                },
+                {
+                  "key": "class",
+                  "value": "10",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "DRAFT",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "John",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List applicants with optional filters and paging"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Applicant by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/applicants/{{applicantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["applicants", "{{applicantId}}"]
+            },
+            "description": "Get applicant by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Applicant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentName\": \"John Doe\",\n  \"appliedClass\": \"10A\",\n  \"academicYear\": \"2024\",\n  \"guardianName\": \"Jane Doe\",\n  \"mobile\": \"+1234567890\",\n  \"extra\": {\n    \"address\": \"123 Main St\",\n    \"city\": \"Boston\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/applicants",
+              "host": ["{{baseUrl}}"],
+              "path": ["applicants"]
+            },
+            "description": "Create a new applicant"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Applicant",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentName\": \"Jane Doe Updated\",\n  \"appliedClass\": \"11A\",\n  \"academicYear\": \"2024\",\n  \"guardianName\": \"John Doe\",\n  \"mobile\": \"+9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/applicants/{{applicantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["applicants", "{{applicantId}}"]
+            },
+            "description": "Update applicant"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Applicant",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/applicants/{{applicantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["applicants", "{{applicantId}}"]
+            },
+            "description": "Delete applicant"
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Document",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "type",
+                  "value": "birth_certificate",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/applicants/{{applicantId}}/documents",
+              "host": ["{{baseUrl}}"],
+              "path": ["applicants", "{{applicantId}}", "documents"]
+            },
+            "description": "Upload document for applicant"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Classes",
+      "item": [
+        {
+          "name": "List Classes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/classes",
+              "host": ["{{baseUrl}}"],
+              "path": ["classes"]
+            },
+            "description": "List all classes"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Sections",
+      "item": [
+        {
+          "name": "List Sections",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sections?classId={{classId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["sections"],
+              "query": [
+                {
+                  "key": "classId",
+                  "value": "{{classId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List sections, optionally filter by classId"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Guardians",
+      "item": [
+        {
+          "name": "Search Guardians",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/guardians?q=John",
+              "host": ["{{baseUrl}}"],
+              "path": ["guardians"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "John",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Search or list guardians"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Guardian",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"phone\": \"+1234567890\",\n  \"email\": \"john@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/guardians",
+              "host": ["{{baseUrl}}"],
+              "path": ["guardians"]
+            },
+            "description": "Create a new guardian"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admissions",
+      "item": [
+        {
+          "name": "Submit Admission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"id\": \"student-uuid\",\n    \"name\": \"John Doe\",\n    \"appliedClass\": \"10A\"\n  },\n  \"enrollment\": {\n    \"academicYear\": \"2024\",\n    \"rollNo\": \"101\",\n    \"section\": \"A\"\n  },\n  \"guardians\": [\n    {\n      \"id\": \"guardian-uuid\",\n      \"name\": \"Jane Doe\",\n      \"phone\": \"+1234567890\",\n      \"email\": \"jane@example.com\"\n    }\n  ],\n  \"documents\": [\n    {\n      \"type\": \"birth_certificate\",\n      \"required\": true,\n      \"uploaded\": true,\n      \"status\": \"VERIFIED\"\n    }\n  ],\n  \"fees\": {\n    \"planId\": \"plan-uuid\",\n    \"amount\": 50000\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["admissions"]
+            },
+            "description": "Submit admission (finalize applicant as admission)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Fees",
+      "item": [
+        {
+          "name": "List Fee Plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fees/plans",
+              "host": ["{{baseUrl}}"],
+              "path": ["fees", "plans"]
+            },
+            "description": "List all fee plans"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Check if the service is running"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "JWT token obtained from login"
+    },
+    {
+      "key": "applicantId",
+      "value": "",
+      "type": "string",
+      "description": "ID of the applicant"
+    },
+    {
+      "key": "classId",
+      "value": "",
+      "type": "string",
+      "description": "ID of the class"
+    }
+  ]
+}

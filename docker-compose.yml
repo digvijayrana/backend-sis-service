@@ -1,0 +1,31 @@
+version: "3.8"
+services:
+  postgres:
+    image: postgres
+    container_name: sis-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: sisdb
+    ports:
+      - "5432:5432"
+
+  kafka:
+    image: bitnami/kafka
+    environment:
+      - KAFKA_ENABLE_KRAFT=yes
+      - KAFKA_CFG_PROCESS_ROLES=broker,controller
+      - KAFKA_CFG_NODE_ID=1
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+    ports:
+      - "9092:9092"
+
+  sis-service:
+    build: .
+    container_name: sis-app
+    ports:
+      - "4000:4000"
+    depends_on:
+      - postgres
+      - kafka
